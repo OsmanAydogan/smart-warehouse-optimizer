@@ -28,24 +28,13 @@ def show_confirmation_dialog(image):
             cv2.destroyWindow(window_name)
             return False
 
-def get_next_measurement_folder():
-    base_dir = "hacim_olcumleri"
-    if not os.path.exists(base_dir):
-        os.makedirs(base_dir)
-    
-    # Mevcut klasörleri kontrol et
-    existing_folders = [f for f in os.listdir(base_dir) if f.startswith("hacim_olcumu_")]
-    if not existing_folders:
-        next_num = 1
-    else:
-        # En yüksek numarayı bul
-        numbers = [int(f.split("_")[-1]) for f in existing_folders]
-        next_num = max(numbers) + 1
-    
-    folder_name = f"hacim_olcumu_{next_num}"
-    folder_path = os.path.join(base_dir, folder_name)
-    os.makedirs(folder_path)
-    return folder_path
+def get_temp_folder():
+    """Geçici klasör oluştur - form kaydedildiğinde olcumler klasörüne taşınacak"""
+    import tempfile
+    temp_dir = os.path.join(tempfile.gettempdir(), "kutu_olcum_temp")
+    if not os.path.exists(temp_dir):
+        os.makedirs(temp_dir)
+    return temp_dir
 
 def realtime_box_measurement():
     #DB
@@ -56,9 +45,12 @@ def realtime_box_measurement():
     detector = AdvancedBoxDetector()
 
     aruco_marker_size = 4.0  # cm
-    min_object_size_ratio = 2.0  # Nesne boyutunun ArUco marker boyutuna oranı
+    min_object_size_ratio = 2.0  # Nesne boyutunun ArUco marker boyutuna orani
 
-    cap = cv2.VideoCapture('http://192.168.5.25:8080/video')
+    # Kamera URL'sini ortam degiskeninden oku (Flask'tan geliyor)
+    camera_url = os.environ.get('CAMERA_URL', 'http://192.168.5.61:8080/video')
+    print(f"Kamera URL: {camera_url}")
+    cap = cv2.VideoCapture(camera_url)
 
     MEASURE_WIDTH_HEIGHT = 0
     mode = MEASURE_WIDTH_HEIGHT
@@ -151,7 +143,7 @@ def realtime_box_measurement():
                                 current_time = time.time()
                                 if current_time - last_save_time > save_cooldown:
                                     if current_measurement_folder is None:
-                                        current_measurement_folder = get_next_measurement_folder()
+                                        current_measurement_folder = get_temp_folder()
 
                                     # Şu anki tarih ve saat bilgilerini al
                                     tarih = time.strftime("%d-%m-%Y")
@@ -239,12 +231,18 @@ def realtime_box_measurement():
     cap.release()
     cv2.destroyAllWindows()
 
-    # Tüm ölçümler tamamlandığında form arayüzünü göster DB
+    # Tüm ölçümler tamamlandığında form arayüzünü göster
     if measurements["width"] is not None and measurements["height"] is not None and measurements["depth"] is not None:
         volume = measurements["width"] * measurements["height"] * measurements["depth"]
         measurements["volume"] = volume
         
-        form = BoxForm(measurements)
+        # Kaydedilen görsel yollarını topla
+        image_paths = []
+        if current_measurement_folder:
+            import glob
+            image_paths = glob.glob(os.path.join(current_measurement_folder, "*.jpg"))
+        
+        form = BoxForm(measurements, image_paths=image_paths)
         form.show()
         app.exec()
         

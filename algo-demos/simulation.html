@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutu Yerleştirme Simülasyonu</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1c1c1e;
+            color: #f5f5f7;
+            min-height: 100vh;
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: #2c2c2e;
+            border-right: 1px solid #3a3a3c;
+            padding: 24px 20px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 14px;
+            font-weight: 600;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 32px;
+        }
+
+        .section {
+            margin-bottom: 28px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        /* Priority buttons */
+        .priority-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .priority-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s;
+            text-align: left;
+        }
+
+        .priority-btn:hover {
+            background: #3a3a3c;
+        }
+
+        .priority-btn.active {
+            background: #3a3a3c;
+        }
+
+        .priority-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .priority-dot.high {
+            background: #ff453a;
+        }
+
+        .priority-dot.medium {
+            background: #ff9f0a;
+        }
+
+        .priority-dot.low {
+            background: #0a84ff;
+        }
+
+        .priority-label {
+            font-size: 14px;
+            color: #f5f5f7;
+        }
+
+        .priority-count {
+            margin-left: auto;
+            font-size: 12px;
+            color: #86868b;
+        }
+
+        /* Counter */
+        .counter {
+            text-align: center;
+            padding: 20px;
+            background: #3a3a3c;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .counter-value {
+            font-size: 32px;
+            font-weight: 300;
+            color: #f5f5f7;
+        }
+
+        .counter-label {
+            font-size: 12px;
+            color: #86868b;
+            margin-top: 4px;
+        }
+
+        /* Control buttons */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .ctrl-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .ctrl-btn.secondary {
+            background: #3a3a3c;
+            color: #f5f5f7;
+        }
+
+        .ctrl-btn.secondary:hover {
+            background: #48484a;
+        }
+
+        .ctrl-btn.secondary:disabled {
+            background: #2c2c2e;
+            color: #48484a;
+            cursor: not-allowed;
+        }
+
+        .ctrl-btn.primary {
+            grid-column: span 2;
+            background: #0a84ff;
+            color: #fff;
+        }
+
+        .ctrl-btn.primary:hover {
+            background: #409cff;
+        }
+
+        .ctrl-btn.primary.stop {
+            background: #ff453a;
+        }
+
+        /* Speed slider */
+        .speed-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .speed-label {
+            font-size: 12px;
+            color: #86868b;
+        }
+
+        .speed-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 4px;
+            background: #48484a;
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .speed-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #f5f5f7;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .speed-value {
+            font-size: 12px;
+            color: #f5f5f7;
+            min-width: 28px;
+            text-align: right;
+        }
+
+        /* Info cards */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .info-card {
+            background: #3a3a3c;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .info-card.full {
+            grid-column: span 2;
+        }
+
+        .info-label {
+            font-size: 10px;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #f5f5f7;
+            font-weight: 500;
+        }
+
+        /* Box list */
+        .box-list {
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .box-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .box-item:hover {
+            background: #3a3a3c;
+        }
+
+        .box-item.done {
+            color: #30d158;
+        }
+
+        .box-item.active {
+            background: #0a84ff;
+            color: #fff;
+        }
+
+        .box-item.waiting {
+            color: #86868b;
+        }
+
+        /* Viewer */
+        .viewer {
+            background: #1c1c1e;
+            position: relative;
+        }
+
+        .viewer canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #48484a;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <div class="sidebar">
+            <div class="logo">Depo Simülasyonu</div>
+
+            <div class="section">
+                <div class="section-title">Öncelik</div>
+                <div class="priority-list">
+                    <button class="priority-btn" onclick="selectPriority('high')">
+                        <span class="priority-dot high"></span>
+                        <span class="priority-label">Yüksek</span>
+                        <span class="priority-count" id="highCount">0</span>
+                    </button>
+                    <button class="priority-btn" onclick="selectPriority('medium')">
+                        <span class="priority-dot medium"></span>
+                        <span class="priority-label">Orta</span>
+                        <span class="priority-count" id="mediumCount">0</span>
+                    </button>
+                    <button class="priority-btn" onclick="selectPriority('low')">
+                        <span class="priority-dot low"></span>
+                        <span class="priority-label">Düşük</span>
+                        <span class="priority-count" id="lowCount">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Kontrol</div>
+                <div class="counter">
+                    <div class="counter-value"><span id="currentStep">0</span> / <span id="totalSteps">0</span></div>
+                    <div class="counter-label">Yerleştirilen kutu</div>
+                </div>
+                <div class="controls">
+                    <button class="ctrl-btn secondary" onclick="previousStep()" id="prevBtn">Önceki</button>
+                    <button class="ctrl-btn secondary" onclick="nextStep()" id="nextBtn">Sonraki</button>
+                    <button class="ctrl-btn primary" onclick="startAnimation()" id="playBtn">Başlat</button>
+                </div>
+                <div class="speed-row">
+                    <span class="speed-label">Hız</span>
+                    <input type="range" class="speed-slider" id="speedSlider" min="200" max="2000" value="1000"
+                        step="100">
+                    <span class="speed-value" id="speedValue">1s</span>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Seçili Kutu</div>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-label">ID</div>
+                        <div class="info-value" id="boxId">-</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-label">Ağırlık</div>
+                        <div class="info-value" id="boxWeight">-</div>
+                    </div>
+                    <div class="info-card full">
+                        <div class="info-label">Boyut (G x U x Y)</div>
+                        <div class="info-value" id="boxDimensions">-</div>
+                    </div>
+                    <div class="info-card full">
+                        <div class="info-label">Pozisyon (X, Y, Z)</div>
+                        <div class="info-value" id="boxPosition">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Kutu Listesi</div>
+                <div class="box-list" id="boxList"></div>
+            </div>
+        </div>
+
+        <div class="viewer" id="viewerArea"></div>
+    </div>
+
+    <script src="js/simulation.js"></script>
+</body>
+
+</html>

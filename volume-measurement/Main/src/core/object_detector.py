@@ -13,7 +13,6 @@ class AdvancedBoxDetector:
         gray = cv2.cvtColor(blurred, cv2.COLOR_BGR2GRAY)
         
         # Canny kenar tespiti
-        # *** bakılacak
         edges = cv2.Canny(gray, 30, 100)
         
         # Morfolojik işlemler ile kenarları güçlendirme

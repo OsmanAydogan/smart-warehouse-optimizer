@@ -38,15 +38,20 @@ function parseCSV(csvText) {
     return data;
 }
 
-// Dosya yükleme olayları
-document.getElementById('warehouseFile').addEventListener('change', function(e) {
+// Dosya yukleme olaylari
+document.getElementById('warehouseFile').addEventListener('change', function (e) {
     const file = e.target.files[0];
     if (file) {
         const reader = new FileReader();
-        reader.onload = function(e) {
+        reader.onload = function (e) {
             try {
                 warehouseData = parseCSV(e.target.result);
-                console.log('Depo verisi yüklendi:', warehouseData);
+                console.log('Depo verisi yuklendi:', warehouseData);
+                // Dosya adi goster
+                document.getElementById('warehouseFileName').textContent = file.name + ' (Yüklendi)';
+                document.getElementById('warehouseFileName').style.color = '#10b981';
+                document.getElementById('warehouseUploadBox').style.borderColor = '#10b981';
+                document.getElementById('warehouseUploadBox').classList.add('uploaded');
                 updateStartButton();
                 displayData();
             } catch (error) {
@@ -57,14 +62,19 @@ document.getElementById('warehouseFile').addEventListener('change', function(e) 
     }
 });
 
-document.getElementById('boxFile').addEventListener('change', function(e) {
+document.getElementById('boxFile').addEventListener('change', function (e) {
     const file = e.target.files[0];
     if (file) {
         const reader = new FileReader();
-        reader.onload = function(e) {
+        reader.onload = function (e) {
             try {
                 boxData = parseCSV(e.target.result);
-                console.log('Kutu verisi yüklendi:', boxData);
+                console.log('Kutu verisi yuklendi:', boxData);
+                // Dosya adi goster
+                document.getElementById('boxFileName').textContent = file.name + ' (Yüklendi)';
+                document.getElementById('boxFileName').style.color = '#10b981';
+                document.getElementById('boxUploadBox').style.borderColor = '#10b981';
+                document.getElementById('boxUploadBox').classList.add('uploaded');
                 updateStartButton();
                 displayData();
             } catch (error) {
@@ -161,21 +171,21 @@ function classifyBoxes() {
 function displayClassification() {
     const panel = document.getElementById('classificationPanel');
     const display = document.getElementById('classificationDisplay');
-    
+
     panel.classList.remove('hidden');
-    
+
     let html = '';
-    
+
     const groups = [
         { key: 'high', title: 'Yüksek Öncelik (1)', class: 'priority-high' },
         { key: 'medium', title: 'Orta Öncelik (2)', class: 'priority-medium' },
         { key: 'low', title: 'Düşük Öncelik (3)', class: 'priority-low' }
     ];
-    
+
     groups.forEach(group => {
         html += `<div class="priority-group ${group.class}">
             <h3>${group.title}</h3>`;
-        
+
         classifiedBoxes[group.key].forEach(box => {
             html += `<div class="box-item">
                 <strong>${box.id}</strong><br>
@@ -185,10 +195,10 @@ function displayClassification() {
                 Max Yük: ${box.maxLoad} kg
             </div>`;
         });
-        
+
         html += '</div>';
     });
-    
+
     display.innerHTML = html;
 }
 
@@ -209,18 +219,18 @@ function calculateAllocation() {
 function displayAllocation(allocation, totalLength) {
     const panel = document.getElementById('allocationPanel');
     const display = document.getElementById('allocationDisplay');
-    
+
     panel.classList.remove('hidden');
-    
+
     let html = '<div class="table-container"><table>';
     html += '<thead><tr><th>Bölge</th><th>Başlangıç-Bitiş (cm)</th><th>Alan (cm)</th><th>Yüzde</th></tr></thead><tbody>';
-    
+
     const areas = [
         { name: 'Düşük Öncelik', data: allocation.low, color: '#4444ff' },
         { name: 'Orta Öncelik', data: allocation.medium, color: '#ffaa00' },
         { name: 'Yüksek Öncelik', data: allocation.high, color: '#ff4444' }
     ];
-    
+
     areas.forEach(area => {
         const percentage = (area.data.length / totalLength * 100).toFixed(1);
         html += `<tr style="border-left: 4px solid ${area.color}">
@@ -230,9 +240,9 @@ function displayAllocation(allocation, totalLength) {
             <td>${percentage}%</td>
         </tr>`;
     });
-    
+
     html += '</tbody></table></div>';
-    
+
     display.innerHTML = html;
 }
 
@@ -247,9 +257,9 @@ class EMS {
         this.height = height;
     }
     canFit(box) {
-        return box.width <= this.width && 
-               box.length <= this.length && 
-               box.height <= this.height;
+        return box.width <= this.width &&
+            box.length <= this.length &&
+            box.height <= this.height;
     }
     volume() {
         return this.width * this.length * this.height;
@@ -273,11 +283,11 @@ function placeBoxes() {
     priorityGroups.forEach(group => {
         // Bu alan için EMS listesi
         const emsList = [new EMS(
-            0, 
-            group.area.start, 
-            0, 
-            warehouseWidth, 
-            group.area.length, 
+            0,
+            group.area.start,
+            0,
+            warehouseWidth,
+            group.area.length,
             warehouseHeight
         )];
         group.boxes.forEach(box => {
@@ -298,7 +308,7 @@ function placeBoxes() {
                         };
                         // Fiziksel kısıtları kontrol et
                         if (checkConstraints(position, box)) {
-                            if (!bestPosition || 
+                            if (!bestPosition ||
                                 position.z < bestPosition.z ||
                                 (position.z === bestPosition.z && position.y < bestPosition.y) ||
                                 (position.z === bestPosition.z && position.y === bestPosition.y && position.x < bestPosition.x)) {
@@ -365,7 +375,7 @@ function getRotations(box) {
     // Benzersiz rotasyonları filtrele
     const uniqueRotations = [];
     dimensions.forEach(dim => {
-        const exists = uniqueRotations.some(r => 
+        const exists = uniqueRotations.some(r =>
             r.width === dim.width && r.length === dim.length && r.height === dim.height
         );
         if (!exists) {
@@ -557,7 +567,7 @@ function visualize() {
     warehouseFrame.position.set(w / 2, h / 2, l / 2);
     scene.add(warehouseFrame);
     // Zemin - Izgara
-    const floorGeometry = new THREE.PlaneGeometry(w, l, Math.floor(w/10), Math.floor(l/10));
+    const floorGeometry = new THREE.PlaneGeometry(w, l, Math.floor(w / 10), Math.floor(l / 10));
     const floorMaterial = new THREE.MeshLambertMaterial({ color: 0x333333, transparent: true, opacity: 0.3, wireframe: true });
     const floor = new THREE.Mesh(floorGeometry, floorMaterial);
     floor.rotation.x = -Math.PI / 2;
@@ -600,11 +610,11 @@ function createDoorLabel(w, h, l) {
     context.fillStyle = 'black';
     context.font = 'bold 32px Arial';
     context.textAlign = 'center';
-    context.fillText('🚪 KAPI', canvas.width/2, 50);
+    context.fillText('🚪 KAPI', canvas.width / 2, 50);
     context.font = '20px Arial';
-    context.fillText('ENTRANCE', canvas.width/2, 80);
+    context.fillText('ENTRANCE', canvas.width / 2, 80);
     context.font = '16px Arial';
-    context.fillText('Uzunluk Y=' + l + 'cm', canvas.width/2, 105);
+    context.fillText('Uzunluk Y=' + l + 'cm', canvas.width / 2, 105);
     const texture = new THREE.CanvasTexture(canvas);
     const material = new THREE.SpriteMaterial({ map: texture });
     const sprite = new THREE.Sprite(material);
@@ -624,9 +634,9 @@ function createAxisLabels(w, h, l) {
     xContext.fillStyle = 'black';
     xContext.font = 'bold 24px Arial';
     xContext.textAlign = 'center';
-    xContext.fillText('Genişlik: ' + w + 'cm', xCanvas.width/2, 50);
+    xContext.fillText('Genişlik: ' + w + 'cm', xCanvas.width / 2, 50);
     xContext.font = '16px Arial';
-    xContext.fillText('X Ekseni', xCanvas.width/2, 80);
+    xContext.fillText('X Ekseni', xCanvas.width / 2, 80);
     const xTexture = new THREE.CanvasTexture(xCanvas);
     const xMaterial = new THREE.SpriteMaterial({ map: xTexture });
     const xSprite = new THREE.Sprite(xMaterial);
@@ -643,9 +653,9 @@ function createAxisLabels(w, h, l) {
     zContext.fillStyle = 'black';
     zContext.font = 'bold 24px Arial';
     zContext.textAlign = 'center';
-    zContext.fillText('Uzunluk: ' + l + 'cm', zCanvas.width/2, 50);
+    zContext.fillText('Uzunluk: ' + l + 'cm', zCanvas.width / 2, 50);
     zContext.font = '16px Arial';
-    zContext.fillText('Z Ekseni (Algoritma Y)', zCanvas.width/2, 80);
+    zContext.fillText('Z Ekseni (Algoritma Y)', zCanvas.width / 2, 80);
     const zTexture = new THREE.CanvasTexture(zCanvas);
     const zMaterial = new THREE.SpriteMaterial({ map: zTexture });
     const zSprite = new THREE.Sprite(zMaterial);
@@ -662,9 +672,9 @@ function createAxisLabels(w, h, l) {
     yContext.fillStyle = 'black';
     yContext.font = 'bold 24px Arial';
     yContext.textAlign = 'center';
-    yContext.fillText('Yükseklik: ' + h + 'cm', yCanvas.width/2, 50);
+    yContext.fillText('Yükseklik: ' + h + 'cm', yCanvas.width / 2, 50);
     yContext.font = '16px Arial';
-    yContext.fillText('Y Ekseni', yCanvas.width/2, 80);
+    yContext.fillText('Y Ekseni', yCanvas.width / 2, 80);
     const yTexture = new THREE.CanvasTexture(yCanvas);
     const yMaterial = new THREE.SpriteMaterial({ map: yTexture });
     const ySprite = new THREE.Sprite(yMaterial);
@@ -709,14 +719,14 @@ function createZoneLabels(w, h, l) {
         const context = canvas.getContext('2d');
         canvas.width = 200;
         canvas.height = 100;
-        context.fillStyle = `rgba(${parseInt(zone.color.slice(0,2), 16)}, ${parseInt(zone.color.slice(2,4), 16)}, ${parseInt(zone.color.slice(4,6), 16)}, 0.8)`;
+        context.fillStyle = `rgba(${parseInt(zone.color.slice(0, 2), 16)}, ${parseInt(zone.color.slice(2, 4), 16)}, ${parseInt(zone.color.slice(4, 6), 16)}, 0.8)`;
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.fillStyle = 'white';
         context.font = 'bold 16px Arial';
         context.textAlign = 'center';
         const lines = zone.name.split('\n');
         lines.forEach((line, i) => {
-            context.fillText(line, canvas.width/2, 30 + i * 25);
+            context.fillText(line, canvas.width / 2, 30 + i * 25);
         });
         const texture = new THREE.CanvasTexture(canvas);
         const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
@@ -763,7 +773,7 @@ function createBoxLabels() {
         context.font = 'bold 18px Arial';
         context.textAlign = 'center';
         context.textBaseline = 'middle';
-        context.fillText(box.id, canvas.width/2, canvas.height/2);
+        context.fillText(box.id, canvas.width / 2, canvas.height / 2);
         const texture = new THREE.CanvasTexture(canvas);
         texture.needsUpdate = true;
         // Kutu üst yüzeyine materyal olarak uygula
@@ -808,7 +818,7 @@ function createRemainingAreaVisuals(w, h, l) {
         context.fillStyle = 'white';
         context.font = 'bold 16px Arial';
         context.textAlign = 'center';
-        context.fillText(area.label, canvas.width/2, 70);
+        context.fillText(area.label, canvas.width / 2, 70);
         const texture = new THREE.CanvasTexture(canvas);
         const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, opacity: 0.8 });
         const sprite = new THREE.Sprite(material);
@@ -834,12 +844,37 @@ function resetSimulation() {
     boxData = null;
     classifiedBoxes = {};
     placedBoxes = [];
+
+    // UI Reset
     document.getElementById('dataPanel').classList.add('hidden');
     document.getElementById('classificationPanel').classList.add('hidden');
     document.getElementById('allocationPanel').classList.add('hidden');
     document.getElementById('visualizationPanel').classList.add('hidden');
     document.getElementById('resultsPanel').classList.add('hidden');
     document.getElementById('startBtn').disabled = true;
+
+    // Upload box reset
+    const whBox = document.getElementById('warehouseUploadBox');
+    const boxBox = document.getElementById('boxUploadBox');
+
+    whBox.classList.remove('uploaded');
+    whBox.style.borderColor = ''; // Reset custom style
+
+    boxBox.classList.remove('uploaded');
+    boxBox.style.borderColor = ''; // Reset custom style
+
+    // Text reset
+    const whName = document.getElementById('warehouseFileName');
+    whName.textContent = 'CSV dosyası yükleyin';
+    whName.style.color = ''; // Reset custom color
+
+    const boxName = document.getElementById('boxFileName');
+    boxName.textContent = 'CSV dosyası yükleyin';
+    boxName.style.color = ''; // Reset custom color
+
+    // Input files reset
+    document.getElementById('warehouseFile').value = '';
+    document.getElementById('boxFile').value = '';
 }
 
 // Wireframe görünümünü değiştir
@@ -882,7 +917,7 @@ function synchronizeRotationAngles() {
         return;
     }
     targetRotationX = Math.asin(relativePosition.y / currentRadius);
-    targetRotationX = Math.max(-Math.PI/2 + 0.001, Math.min(Math.PI/2 - 0.001, targetRotationX));
+    targetRotationX = Math.max(-Math.PI / 2 + 0.001, Math.min(Math.PI / 2 - 0.001, targetRotationX));
     targetRotationY = Math.atan2(relativePosition.z, relativePosition.x);
 }
 
@@ -937,7 +972,7 @@ function onDocumentMouseMove(event) {
             }
             targetRotationY += deltaX * 0.01;
             targetRotationX += deltaY * 0.01;
-            targetRotationX = Math.max(-Math.PI/2 + 0.001, Math.min(Math.PI/2 - 0.001, targetRotationX));
+            targetRotationX = Math.max(-Math.PI / 2 + 0.001, Math.min(Math.PI / 2 - 0.001, targetRotationX));
         }
         mouseX = event.clientX;
         mouseY = event.clientY;
@@ -1003,4 +1038,400 @@ function showResults() {
             </tr>
         `;
     });
+}
+
+// Gorsel 3D Rapor Olustur
+function exportVisualReport() {
+    if (!placedBoxes || placedBoxes.length === 0 || !renderer || !scene || !camera) {
+        alert('Oncelikle simulasyonu calistirin.');
+        return;
+    }
+
+    const warehouse = warehouseData[0];
+    const w = parseFloat(warehouse['Genislik']);
+    const h = parseFloat(warehouse['Yukseklik']);
+    const l = parseFloat(warehouse['Uzunluk']);
+
+    // Kamera pozisyonlarini kaydet
+    const originalPos = camera.position.clone();
+    const originalTarget = new THREE.Vector3(w / 2, h / 2, l / 2);
+
+    // Farkli acilardan gorunumler
+    const views = [
+        { name: 'Genel Gorunum (Izometrik)', pos: new THREE.Vector3(w * 1.5, h * 1.5, l * 1.5) },
+        { name: 'Ustunden Gorunum', pos: new THREE.Vector3(w / 2, h * 3, l / 2) },
+        { name: 'Onunden Gorunum (Kapi Yonu)', pos: new THREE.Vector3(w / 2, h / 2, l * 2.5) },
+        { name: 'Yandan Gorunum', pos: new THREE.Vector3(w * 2.5, h / 2, l / 2) }
+    ];
+
+    const screenshots = [];
+
+    // Her aci icin screenshot al
+    views.forEach((view, index) => {
+        camera.position.copy(view.pos);
+        camera.lookAt(originalTarget);
+        renderer.render(scene, camera);
+
+        const dataUrl = renderer.domElement.toDataURL('image/png');
+        screenshots.push({ name: view.name, data: dataUrl });
+    });
+
+    // Kamerayi eski haline getir
+    camera.position.copy(originalPos);
+    camera.lookAt(originalTarget);
+    renderer.render(scene, camera);
+
+    // Istatistikleri hesapla
+    const totalVolume = placedBoxes.reduce((sum, box) => sum + (box.placed ? box.width * box.length * box.height : 0), 0);
+    const warehouseVolume = w * h * l;
+    const efficiency = (totalVolume / warehouseVolume * 100).toFixed(1);
+    const totalWeight = placedBoxes.reduce((sum, box) => sum + (box.placed ? box.weight : 0), 0);
+    const unplaced = placedBoxes.filter(box => !box.placed).length;
+
+    // Kutu pozisyon tablosu olustur
+    let boxTable = '';
+    placedBoxes.forEach(box => {
+        const altKutu = findBoxBelow(box);
+        const status = box.placed ? 'Yerlesti' : 'Yerlesemedi';
+        const statusColor = box.placed ? '#10b981' : '#ef4444';
+        boxTable += `
+            <tr>
+                <td>${box.order || '-'}</td>
+                <td><strong>${box.id}</strong></td>
+                <td>${box.placed ? box.x + ', ' + box.y + ', ' + box.z : '-'}</td>
+                <td>${box.width} x ${box.length} x ${box.height}</td>
+                <td>${box.weight} kg</td>
+                <td style="color:${statusColor}">${status}</td>
+                <td>${box.z > 0 ? altKutu : 'Zemin'}</td>
+            </tr>
+        `;
+    });
+
+    // HTML rapor olustur
+    const reportHTML = `
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Depo Optimizasyon Raporu</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background: #0f1419; 
+            color: #e1e8ed; 
+            padding: 40px;
+            line-height: 1.6;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { 
+            text-align: center; 
+            margin-bottom: 30px; 
+            color: #fff;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 15px;
+        }
+        h2 { 
+            margin: 30px 0 15px; 
+            color: #3b82f6;
+            font-size: 1.3rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .stat-box {
+            background: #1a2332;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(100,120,140,0.2);
+        }
+        .stat-box h4 { color: #8899a6; font-size: 0.9rem; margin-bottom: 8px; }
+        .stat-box .value { font-size: 1.8rem; font-weight: bold; color: #3b82f6; }
+        .views-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .view-box {
+            background: #1a2332;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(100,120,140,0.2);
+        }
+        .view-box h3 {
+            padding: 12px 15px;
+            background: #151d28;
+            font-size: 0.95rem;
+            color: #fff;
+        }
+        .view-box img {
+            width: 100%;
+            display: block;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1a2332;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(100,120,140,0.15);
+        }
+        th {
+            background: #151d28;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        tr:hover { background: rgba(59,130,246,0.05); }
+        .legend {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(100,120,140,0.2);
+            color: #657786;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>DEPO OPTIMIZASYON RAPORU</h1>
+        
+        <h2>Depo Bilgileri</h2>
+        <p><strong>Depo Adi:</strong> ${warehouse['DepoAdi']} | <strong>Boyutlar:</strong> ${w} x ${h} x ${l} cm | <strong>Toplam Hacim:</strong> ${warehouseVolume.toLocaleString()} cm3</p>
+        
+        <h2>Istatistikler</h2>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <h4>Hacim Verimliligi</h4>
+                <div class="value">${efficiency}%</div>
+            </div>
+            <div class="stat-box">
+                <h4>Toplam Agirlik</h4>
+                <div class="value">${totalWeight} kg</div>
+            </div>
+            <div class="stat-box">
+                <h4>Yerlesen Kutu</h4>
+                <div class="value">${placedBoxes.length - unplaced}</div>
+            </div>
+            <div class="stat-box">
+                <h4>Yerlesemeyen</h4>
+                <div class="value" style="color:${unplaced > 0 ? '#ef4444' : '#10b981'}">${unplaced}</div>
+            </div>
+        </div>
+        
+        <h2>3D Gorunumler</h2>
+        <div class="legend">
+            <div class="legend-item"><div class="legend-color" style="background:#ef4444"></div> Yuksek Oncelik</div>
+            <div class="legend-item"><div class="legend-color" style="background:#f59e0b"></div> Orta Oncelik</div>
+            <div class="legend-item"><div class="legend-color" style="background:#3b82f6"></div> Dusuk Oncelik</div>
+            <div class="legend-item"><div class="legend-color" style="background:#22c55e"></div> Kapi</div>
+        </div>
+        <div class="views-grid">
+            ${screenshots.map(s => `
+                <div class="view-box">
+                    <h3>${s.name}</h3>
+                    <img src="${s.data}" alt="${s.name}">
+                </div>
+            `).join('')}
+        </div>
+        
+        <h2>Kutu Pozisyonlari</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sira</th>
+                    <th>Kutu ID</th>
+                    <th>Pozisyon (X, Y, Z)</th>
+                    <th>Boyutlar (cm)</th>
+                    <th>Agirlik</th>
+                    <th>Durum</th>
+                    <th>Altindaki</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${boxTable}
+            </tbody>
+        </table>
+        
+        <div class="footer">
+            <p>Bu rapor otomatik olarak olusturulmustur.</p>
+            <p>Tarih: ${new Date().toLocaleString('tr-TR')}</p>
+        </div>
+    </div>
+</body>
+</html>
+    `;
+
+    // HTML dosyasini indir
+    const blob = new Blob([reportHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'depo_optimizasyon_raporu.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    alert('Rapor indirildi: depo_optimizasyon_raporu.html\\nTarayicinizda acarak goruntuleyin.');
+}
+
+function findBoxBelow(box) {
+    if (!box.placed || box.z === 0) return 'Zemin';
+
+    for (let other of placedBoxes) {
+        if (!other.placed || other.id === box.id) continue;
+
+        const zMatch = Math.abs((other.z + other.height) - box.z) < 1;
+        const xOverlap = box.x < other.x + other.width && box.x + box.width > other.x;
+        const yOverlap = box.y < other.y + other.length && box.y + box.length > other.y;
+
+        if (zMatch && xOverlap && yOverlap) {
+            return other.id;
+        }
+    }
+    return 'Bilinmiyor';
+}
+
+// Adim Adim Simulasyon icin yeni sekme ac
+function openStepSimulation() {
+    if (!placedBoxes || placedBoxes.length === 0 || !warehouseData) {
+        alert('Oncelikle simulasyonu calistirin.');
+        return;
+    }
+
+    // Verileri localStorage'a kaydet
+    const simulationData = {
+        warehouse: warehouseData[0],
+        classifiedBoxes: classifiedBoxes,
+        placedBoxes: placedBoxes
+    };
+
+    localStorage.setItem('simulationData', JSON.stringify(simulationData));
+
+    // Yeni sekmede simulation.html ac
+    window.open('simulation.html', '_blank');
+}
+
+// =============================================
+// KAMERA OLCUM FONKSIYONLARI
+// =============================================
+
+const BACKEND_URL = 'http://localhost:5000';
+
+function openCameraMeasurement() {
+    document.getElementById('cameraModal').classList.remove('hidden');
+    document.getElementById('cameraStatus').textContent = '';
+}
+
+function closeCameraModal() {
+    document.getElementById('cameraModal').classList.add('hidden');
+}
+
+async function connectCamera() {
+    const cameraUrl = document.getElementById('cameraUrlInput').value.trim();
+    const statusEl = document.getElementById('cameraStatus');
+
+    if (!cameraUrl) {
+        statusEl.textContent = 'Lutfen kamera URL girin!';
+        statusEl.style.color = '#ef4444';
+        return;
+    }
+
+    statusEl.textContent = 'Baglaniyor...';
+    statusEl.style.color = '#f59e0b';
+
+    try {
+        const response = await fetch(`${BACKEND_URL}/api/start-measurement`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ camera_url: cameraUrl })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            statusEl.textContent = 'Olcum basladi! OpenCV penceresi acilacak...';
+            statusEl.style.color = '#10b981';
+
+            // Modal'i 2 saniye sonra kapat
+            setTimeout(() => {
+                closeCameraModal();
+            }, 2000);
+        } else {
+            statusEl.textContent = 'Hata: ' + data.error;
+            statusEl.style.color = '#ef4444';
+        }
+    } catch (error) {
+        statusEl.textContent = 'Backend baglanti hatasi! Flask sunucusu calisiyor mu?';
+        statusEl.style.color = '#ef4444';
+        console.error('Connection error:', error);
+    }
+}
+
+// CSV Indirme
+async function downloadCSV() {
+    try {
+        const response = await fetch(`${BACKEND_URL}/api/export-csv`);
+
+        if (!response.ok) {
+            const data = await response.json();
+            alert('Hata: ' + (data.error || 'CSV indirilemedi'));
+            return;
+        }
+
+        // Get filename from header or generate one
+        const contentDisposition = response.headers.get('Content-Disposition');
+        let filename = 'kutu_verileri.csv';
+        if (contentDisposition) {
+            const match = contentDisposition.match(/filename=(.+)/);
+            if (match) filename = match[1];
+        }
+
+        // Download file
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        a.remove();
+
+        alert('CSV dosyasi indirildi! Dosya: ' + filename);
+    } catch (error) {
+        alert('Backend baglanti hatasi! Flask sunucusu calisiyor mu?');
+        console.error('Download error:', error);
+    }
 } 

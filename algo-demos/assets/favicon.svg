@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Top Face -->
+  <path d="M16 2L2 9L16 16L30 9L16 2Z" fill="#3b82f6"/>
+  <!-- Left Face -->
+  <path d="M2 9V23L16 30V16L2 9Z" fill="#2563eb"/>
+  <!-- Right Face -->
+  <path d="M30 9V23L16 30V16L30 9Z" fill="#1d4ed8"/>
+  <!-- Inner Highlight -->
+  <path d="M16 16V2" stroke="#60a5fa" stroke-width="0.5" stroke-opacity="0.3"/>
+</svg>
