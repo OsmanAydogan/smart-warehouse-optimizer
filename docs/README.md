@@ -73,6 +73,8 @@ cd algo-demos
 
 ---
 
+Videolu Anlatım (Yotube): https://www.youtube.com/watch?v=Owz0DI5-DAw
+
 ## Teknolojiler
 
 **Hacim Olcum:**
